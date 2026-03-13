@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentaFlow — Gestión Odontológica</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F5F2;--card:#fff;--primary:#1A7A68;--primary-lt:#E0F2ED;--primary-dk:#125A4D;
+  --accent:#C67B2E;--accent-lt:#FDF3E5;--text:#1B1B1B;--muted:#6B6B6B;--border:#E4E2DE;
+  --danger:#C43D3D;--danger-lt:#FDF0F0;--warn:#C08820;--warn-lt:#FFF8EB;
+  --ok:#28875A;--ok-lt:#EEFBF3;--info:#2B6CB0;--info-lt:#EDF5FC;
+  --purple:#6D28D9;--purple-lt:#F3EDFF;
+  --shadow:0 1px 3px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 12px rgba(0,0,0,.06);
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+::selection{background:var(--primary-lt);color:var(--primary-dk)}
+
+/* SIDEBAR */
+.side{position:fixed;left:0;top:0;bottom:0;width:260px;background:#162E28;color:#fff;display:flex;flex-direction:column;z-index:100;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.side .logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.side .logo h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;letter-spacing:-.5px}
+.side .logo h1 b{color:var(--accent)}
+.side .logo small{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;opacity:.3;display:block;margin-top:6px}
+.side .logo .plan-badge{display:inline-block;background:linear-gradient(135deg,var(--accent),#E09A42);color:#1E3A34;font-size:9px;font-weight:700;padding:3px 10px;border-radius:12px;margin-top:10px;letter-spacing:.5px;text-transform:uppercase}
+.nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-label{font-size:8px;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,.18);padding:18px 14px 6px;font-weight:700}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;color:rgba(255,255,255,.45);text-decoration:none;cursor:pointer;transition:all .2s;margin-bottom:2px}
+.nav a:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);transform:translateX(2px)}
+.nav a.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.nav a svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.nav a.on svg{opacity:1}
+.side-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px}
+.side-foot .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#E09A42);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#1E3A34;flex-shrink:0}
+.side-foot .uinfo{font-size:12px;font-weight:600;line-height:1.3}
+.side-foot .uinfo span{display:block;font-size:10px;font-weight:400;opacity:.4}
+
+/* MAIN */
+.main{margin-left:260px;min-height:100vh}
+.top{position:sticky;top:0;z-index:50;background:rgba(246,245,242,.88);backdrop-filter:blur(16px);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.top h2{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.top-r{display:flex;gap:10px;align-items:center}
+.content{padding:24px 32px 40px}
+
+/* COMPONENTS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:600;border:none;cursor:pointer;transition:all .2s;letter-spacing:-.1px}
+.btn svg{width:14px;height:14px}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-dk);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,122,104,.25)}
+.btn-o{background:#fff;border:1.5px solid var(--border);color:var(--text)}.btn-o:hover{border-color:var(--primary);color:var(--primary)}
+.btn-wa{background:#25D366;color:#fff}.btn-wa:hover{background:#128C7E}
+.btn-sm{padding:6px 13px;font-size:11px}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#A33030}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--border);border-radius:9px;padding:7px 14px;width:240px;transition:border-color .2s}
+.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-lt)}
+.search svg{width:14px;height:14px;color:var(--muted);flex-shrink:0}
+.search input{border:none;outline:none;font-family:inherit;font-size:12px;width:100%;background:transparent}
+
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-h h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-b{padding:20px}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600;letter-spacing:-.1px}
+.b-ok{background:var(--ok-lt);color:var(--ok)}.b-warn{background:var(--warn-lt);color:var(--warn)}.b-danger{background:var(--danger-lt);color:var(--danger)}.b-info{background:var(--info-lt);color:var(--info)}.b-purple{background:var(--purple-lt);color:var(--purple)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:20px;box-shadow:var(--shadow);transition:all .2s}
+.stat:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.stat .icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.stat .l{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.2px}.stat .v{font-size:28px;font-weight:700;margin:4px 0;letter-spacing:-.5px}
+.stat .c{font-size:11px;font-weight:600}
+.c-up{color:var(--ok)}.c-down{color:var(--danger)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600;text-align:left;padding:10px 16px;background:var(--bg)}
+td{padding:12px 16px;font-size:12px;border-top:1px solid var(--border)}
+tr{transition:background .15s}
+tr:hover td{background:var(--primary-lt)}
+
+.section{display:none;animation:fadeIn .35s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* =============== ODONTOGRAM =============== */
+.odonto{display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px 0}
+.jaw-lbl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.teeth-row{display:flex;gap:4px;justify-content:center}
+.tooth{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:transform .15s}
+.tooth:hover{transform:scale(1.08)}
+.tooth .n{font-size:9px;font-weight:700;color:var(--muted);transition:color .15s}
+.tooth:hover .n{color:var(--primary)}
+.tooth.selected .n{color:var(--primary);font-weight:800}
+
+/* Tooth shape - 5 surface diamond layout */
+.tshape{width:36px;height:40px;position:relative;border-radius:7px 7px 4px 4px;overflow:hidden;transition:all .2s;background:#fff;border:2px solid var(--border)}
+.teeth-row.low .tshape{border-radius:4px 4px 7px 7px}
+.tooth:hover .tshape{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-lt)}
+.tooth.selected .tshape{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-lt)}
+
+/* 5-surface grid: proper dental cross layout */
+.tgrid{
+  position:absolute;inset:0;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:1fr 1fr 1fr;
+  gap:1px;
+  background:rgba(0,0,0,.06);
+}
+.sf{
+  background:#fff;
+  cursor:pointer;
+  transition:background .12s;
+  position:relative;
+}
+.sf:hover{background:#f0f0f0}
+.sf-t{grid-column:2;grid-row:1}
+.sf-l{grid-column:1;grid-row:2}
+.sf-c{grid-column:2;grid-row:2}
+.sf-r{grid-column:3;grid-row:2}
+.sf-b{grid-column:2;grid-row:3}
+/* corner fills */
+.tgrid::before,.tgrid::after{content:'';background:var(--bg);pointer-events:none}
+.corner-tl,.corner-tr,.corner-bl,.corner-br{background:var(--bg);pointer-events:none}
+.corner-tl{grid-column:1;grid-row:1}
+.corner-tr{grid-column:3;grid-row:1}
+.corner-bl{grid-column:1;grid-row:3}
+.corner-br{grid-column:3;grid-row:3}
+
+/* Surface conditions */
+.sf.caries{background:var(--danger)!important}
+.sf.obturacion{background:var(--primary)!important}
+.sf.sellante{background:var(--accent)!important}
+.sf.corona{background:var(--purple)!important}
+
+/* Whole-tooth states */
+.tshape.ausente{background:#EDEDED!important;border-style:dashed;border-color:#ccc;opacity:.5}
+.tshape.ausente .tgrid{display:none}
+.tshape.extraer{border-color:var(--danger)!important;background:var(--danger-lt)!important}
+.tshape.extraer::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--danger);font-weight:800;font-size:16px;z-index:2}
+.tshape.protesis{border-color:var(--info)!important;background:var(--info-lt)!important}
+.tshape.protesis::after{content:'P';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--info);font-weight:800;font-size:13px;z-index:2}
+.tshape.endodoncia{border-color:var(--purple)!important}
+.tshape.endodoncia::before{content:'';position:absolute;left:50%;top:50%;width:2px;height:65%;background:var(--purple);transform:translate(-50%,-50%);z-index:2}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:14px 20px;background:var(--bg);border-radius:10px;margin-top:10px}
+.legend-i{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--muted)}
+.legend-d{width:12px;height:12px;border-radius:3px}
+
+.treat-panel{margin-top:16px}
+.treat-btns{display:flex;flex-wrap:wrap;gap:6px}
+.tbtn{padding:8px 14px;border-radius:8px;font-size:11px;font-weight:600;border:2px solid var(--border);background:#fff;cursor:pointer;transition:all .2s;font-family:inherit}
+.tbtn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-lt);transform:translateY(-1px)}
+.tbtn.active{border-color:var(--primary);background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(26,122,104,.3)}
+
+/* HISTORIA CLINICA */
+.hc-tabs{display:flex;gap:2px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:16px}
+.hc-tab{padding:8px 18px;border-radius:8px;font-size:12px;font-weight:500;border:none;cursor:pointer;background:transparent;font-family:inherit;color:var(--muted);transition:all .2s}
+.hc-tab.on{background:#fff;color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.hc-content{display:none;animation:fadeIn .25s}.hc-content.on{display:block}
+.evol-item{padding:14px 16px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;transition:all .15s}
+.evol-item:hover{border-color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.evol-item .date{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.evol-item .desc{font-size:12px;margin-top:6px;line-height:1.6;color:#444}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column;gap:6px}
+.tl-i{display:flex;gap:14px;align-items:center;padding:11px 14px;border-radius:10px;border:1px solid var(--border);transition:all .2s}
+.tl-i:hover{box-shadow:var(--shadow);border-color:var(--primary-lt);transform:translateX(2px)}
+.tl-t{font-size:13px;font-weight:700;color:var(--primary);min-width:48px;font-variant-numeric:tabular-nums}
+.tl-b h4{font-size:12px;font-weight:600}.tl-b p{font-size:11px;color:var(--muted)}
+.tl-r{margin-left:auto}
+
+/* CALENDAR */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dn{text-align:center;font-size:9px;font-weight:700;color:var(--muted);padding:8px;text-transform:uppercase}
+.cal-d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;position:relative}
+.cal-d:hover{background:var(--primary-lt);transform:scale(1.08)}
+.cal-d.today{background:var(--primary);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(26,122,104,.3)}
+.cal-d.has::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);position:absolute;bottom:3px}
+.cal-d.today.has::after{background:#fff}
+.cal-d.empty{cursor:default}.cal-d.empty:hover{background:transparent;transform:none}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-ov.vis{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:520px;box-shadow:0 24px 60px rgba(0,0,0,.15);max-height:90vh;overflow-y:auto;animation:modalIn .3s cubic-bezier(.4,0,.2,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-h{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.modal-h h3{font-size:16px;font-weight:700}
+.modal-x{width:30px;height:30px;border-radius:8px;border:none;background:var(--bg);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-x:hover{background:var(--danger-lt);color:var(--danger)}
+.modal-b{padding:20px 24px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.2px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;transition:all .2s;background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-lt)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* WA PREVIEW */
+.wa-pre{background:#E5DDD5;border-radius:12px;padding:18px;min-height:200px;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23C4BEB5' fill-opacity='0.1'%3E%3Cpath d='M20 20v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/svg%3E")}
+.wa-msg{background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:7px;font-size:12px;line-height:1.55;max-width:82%;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.wa-msg.out{background:#DCF8C6;margin-left:auto;border-bottom-right-radius:3px}
+.wa-msg .tm{font-size:9px;color:#999;text-align:right;margin-top:4px}
+.wa-msg .sn{font-size:10px;font-weight:700;color:var(--primary);margin-bottom:3px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:300;background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 8px 30px rgba(0,0,0,.12);border:1px solid var(--border);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;transform:translateY(120%);transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.toast.vis{transform:translateY(0)}
+
+/* PRESUPUESTOS */
+.presup-card{border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;transition:all .2s}
+.presup-card:hover{border-color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.presup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.presup-total{font-size:18px;font-weight:700;color:var(--primary)}
+
+@media(max-width:768px){
+  .side{transform:translateX(-100%)}.side.open{transform:translateX(0)}.main{margin-left:0}
+  .grid-2{grid-template-columns:1fr}.teeth-row{flex-wrap:wrap;justify-content:center}
+  .content{padding:16px}.top{padding:12px 16px}.search{width:160px}
+  .menu-btn{display:block!important}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+.menu-btn{display:none;background:none;border:none;cursor:pointer}
+.menu-btn svg{width:22px;height:22px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d0d0d0;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#b0b0b0}
+</style>
+</head>
+<body>
+
+<aside class="side" id="sidebar">
+  <div class="logo">
+    <h1><b>Denta</b>Flow</h1>
+    <small>Gestión Odontológica</small>
+    <div class="plan-badge">★ Plan Pro</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <a class="on" data-s="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+    <a data-s="pacientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Pacientes</a>
+    <div class="nav-label">Clínica</div>
+    <a data-s="historia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Historia Clínica</a>
+    <a data-s="odontograma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.5 2 2 6 2 10c0 3 2 5 4 6l1 6h10l1-6c2-1 4-3 4-6 0-4-4.5-8-10-8z"/></svg>Odontograma</a>
+    <a data-s="presupuestos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>Presupuestos</a>
+    <a data-s="citas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Agenda</a>
+    <div class="nav-label">Finanzas</div>
+    <a data-s="pagos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Cobranzas</a>
+    <div class="nav-label">Comunicación</div>
+    <a data-s="whatsapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>WhatsApp</a>
+  </nav>
+  <div class="side-foot">
+    <span class="avatar">DR</span>
+    <div class="uinfo">Dra. Rodríguez<span>Consultorio Salta</span></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <h2 id="pgTitle">Dashboard</h2>
+    </div>
+    <div class="top-r">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Buscar paciente..." id="globalSearch" oninput="filterGlobal(this.value)"></div>
+      <button class="btn btn-p" onclick="openM('newApt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nueva Cita</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- ==================== DASHBOARD ==================== -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stats">
+        <div class="stat">
+          <div class="icon" style="background:var(--primary-lt)">📅</div>
+          <div class="l">Citas Hoy</div><div class="v">8</div><div class="c c-up">↑ 12% vs semana pasada</div>
+        </div>
+        <div class="stat">
+          <div class="icon" style="background:var(--info-lt)">👥</div>
+          <div class="l">Pacientes Activos</div><div class="v">247</div><div class="c c-up">+5 este mes</div>
+        </div>
+        <div class="stat">
+          <div class="icon" style="background:var(--ok-lt)">💰</div>
+          <div class="l">Cobrado este Mes</div><div class="v">$485K</div><div class="c c-up">↑ 18%</div>
+        </div>
+        <div class="stat">
+          <div class="icon" style="background:var(--warn-lt)">⏳</div>
+          <div class="l">Por Cobrar</div><div class="v">$123K</div><div class="c c-down">6 pendientes</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>📅 Citas de Hoy</h3><span style="font-size:11px;color:var(--muted)">25 Feb 2026</span></div>
+          <div class="card-b" style="padding:10px 14px">
+            <div class="tl" id="dashTL"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>💰 Últimos Movimientos</h3></div>
+          <div class="card-b" style="padding:0">
+            <table>
+              <thead><tr><th>Paciente</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>María García</td><td>Limpieza + Flúor</td><td>$25.000</td><td><span class="badge b-ok">Pagado</span></td></tr>
+                <tr><td>Juan Pérez</td><td>Endodoncia P36</td><td>$80.000</td><td><span class="badge b-warn">Parcial</span></td></tr>
+                <tr><td>Ana López</td><td>Ortodoncia mensual</td><td>$35.000</td><td><span class="badge b-danger">Pendiente</span></td></tr>
+                <tr><td>Laura Sánchez</td><td>Blanqueamiento</td><td>$50.000</td><td><span class="badge b-ok">Pagado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PACIENTES ==================== -->
+    <div class="section" id="sec-pacientes">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="font-size:13px;font-weight:600">247 pacientes registrados</span>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Hacé clic en un paciente para ver su historia clínica</div>
+        </div>
+        <button class="btn btn-p" onclick="openM('newPat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nuevo Paciente</button>
+      </div>
+      <div class="card"><div class="card-b" id="patList" style="padding:12px"></div></div>
+    </div>
+
+    <!-- ==================== HISTORIA CLÍNICA ==================== -->
+    <div class="section" id="sec-historia">
+      <div class="card">
+        <div class="card-h">
+          <h3>📋 Historia Clínica — <span id="hcPatient">María García</span></h3>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-o btn-sm" onclick="goTo('odontograma')">🦷 Ver Odontograma</button>
+            <button class="btn btn-o btn-sm" onclick="goTo('presupuestos')">📄 Presupuestos</button>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="hc-tabs">
+            <button class="hc-tab on" onclick="hcTab('datos',this)">Datos Personales</button>
+            <button class="hc-tab" onclick="hcTab('antecedentes',this)">Antecedentes</button>
+            <button class="hc-tab" onclick="hcTab('evoluciones',this)">Evoluciones</button>
+            <button class="hc-tab" onclick="hcTab('consentimiento',this)">Consentimiento</button>
+          </div>
+          <div class="hc-content on" id="hc-datos">
+            <div class="fg-row"><div class="fg"><label>Nombre completo</label><input value="María García López"></div><div class="fg"><label>DNI</label><input value="32.456.789"></div></div>
+            <div class="fg-row"><div class="fg"><label>Fecha de Nacimiento</label><input type="date" value="1994-03-15"></div><div class="fg"><label>Teléfono (WhatsApp)</label><input value="+54 9 387 555-1234"></div></div>
+            <div class="fg"><label>Email</label><input value="maria.garcia@email.com"></div>
+            <div class="fg-row"><div class="fg"><label>Obra Social / Prepaga</label><input value="OSDE 310"></div><div class="fg"><label>N° de Afiliado</label><input value="123456-00"></div></div>
+            <div class="fg"><label>Dirección</label><input value="Av. San Martín 1250, Salta"></div>
+            <button class="btn btn-p" style="margin-top:6px" onclick="toast('✓ Datos actualizados')">Guardar Cambios</button>
+          </div>
+          <div class="hc-content" id="hc-antecedentes">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Antecedentes médicos relevantes para el tratamiento odontológico</p>
+            <div class="fg"><label>Enfermedades sistémicas</label><textarea rows="2" placeholder="Diabetes, hipertensión, cardiopatías...">Ninguna referida</textarea></div>
+            <div class="fg"><label>Alergias</label><textarea rows="2" placeholder="Medicamentos, látex, anestésicos...">Penicilina</textarea></div>
+            <div class="fg"><label>Medicación actual</label><textarea rows="2" placeholder="Nombre, dosis, frecuencia...">Ninguna</textarea></div>
+            <div class="fg"><label>Antecedentes quirúrgicos</label><textarea rows="2" placeholder="Cirugías previas...">Apendicectomía (2018)</textarea></div>
+            <div class="fg-row">
+              <div class="fg"><label>¿Está embarazada?</label><select><option>No</option><option>Sí</option><option>No aplica</option></select></div>
+              <div class="fg"><label>Grupo sanguíneo</label><select><option>O+</option><option>A+</option><option>B+</option><option>AB+</option><option>O-</option></select></div>
+            </div>
+            <div class="fg"><label>Hábitos</label><textarea rows="2" placeholder="Bruxismo, tabaquismo, onicofagia...">Bruxismo nocturno leve</textarea></div>
+            <button class="btn btn-p" style="margin-top:6px" onclick="toast('✓ Antecedentes guardados')">Guardar Antecedentes</button>
+          </div>
+          <div class="hc-content" id="hc-evoluciones">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <span style="font-size:12px;color:var(--muted)">Registro cronológico de atenciones</span>
+              <button class="btn btn-p btn-sm" onclick="openM('newEvol')">+ Nueva Evolución</button>
+            </div>
+            <div class="evol-item">
+              <div class="date">20/02/2026 — Dra. Rodríguez</div>
+              <div class="desc">Limpieza dental completa con ultrasonido. Fluorización. Se indica uso de hilo dental diario. Paciente sin molestias. Próximo control en 6 meses.</div>
+            </div>
+            <div class="evol-item">
+              <div class="date">15/11/2025 — Dra. Rodríguez</div>
+              <div class="desc">Obturación con resina compuesta pieza 36 cara oclusal. Anestesia: Lidocaína c/epinefrina. Sin complicaciones. Control en 1 semana.</div>
+            </div>
+            <div class="evol-item">
+              <div class="date">02/08/2025 — Dra. Rodríguez</div>
+              <div class="desc">Primera consulta. Examen clínico completo. Radiografía panorámica. Se detecta caries en pieza 36. Plan: obturación + limpieza.</div>
+            </div>
+          </div>
+          <div class="hc-content" id="hc-consentimiento">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Consentimientos informados firmados por el paciente</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--border);border-radius:10px">
+                <div>
+                  <div style="font-size:13px;font-weight:600">Consentimiento General</div>
+                  <div style="font-size:11px;color:var(--muted)">Firmado: 02/08/2025</div>
+                </div>
+                <span class="badge b-ok">Firmado</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--border);border-radius:10px">
+                <div>
+                  <div style="font-size:13px;font-weight:600">Consentimiento Endodoncia</div>
+                  <div style="font-size:11px;color:var(--muted)">Pendiente</div>
+                </div>
+                <span class="badge b-warn">Pendiente</span>
+              </div>
+            </div>
+            <button class="btn btn-p" style="margin-top:14px" onclick="toast('✓ Consentimiento enviado por WhatsApp')">📱 Enviar por WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ODONTOGRAMA ==================== -->
+    <div class="section" id="sec-odontograma">
+      <div class="card">
+        <div class="card-h">
+          <h3>🦷 Odontograma — <span id="odontoP">María García</span></h3>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-o btn-sm" onclick="resetOdonto()">🔄 Limpiar Todo</button>
+            <button class="btn btn-p btn-sm" onclick="toast('✓ Odontograma guardado')">💾 Guardar</button>
+          </div>
+        </div>
+        <div class="card-b">
+          <!-- Treatment selector - always visible -->
+          <div style="margin-bottom:16px;padding:14px 18px;background:var(--bg);border-radius:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <span style="font-size:12px;font-weight:700;color:var(--muted)">HERRAMIENTA ACTIVA</span>
+              <span style="font-size:12px;color:var(--primary);font-weight:600" id="activeTool">Ninguna — Seleccioná una herramienta</span>
+            </div>
+            <div class="treat-btns" id="mainTreatBtns">
+              <button class="tbtn" data-tx="caries" onclick="pickTx('surface','caries',this)">🔴 Caries</button>
+              <button class="tbtn" data-tx="obturacion" onclick="pickTx('surface','obturacion',this)">🟢 Obturación</button>
+              <button class="tbtn" data-tx="sellante" onclick="pickTx('surface','sellante',this)">🟡 Sellante</button>
+              <button class="tbtn" data-tx="corona" onclick="pickTx('surface','corona',this)">🟣 Corona</button>
+              <button class="tbtn" data-tx="ausente" onclick="pickTx('tooth','ausente',this)">⬜ Ausente</button>
+              <button class="tbtn" data-tx="extraer" onclick="pickTx('tooth','extraer',this)">❌ A Extraer</button>
+              <button class="tbtn" data-tx="endodoncia" onclick="pickTx('tooth','endodoncia',this)">🔵 Endodoncia</button>
+              <button class="tbtn" data-tx="protesis" onclick="pickTx('tooth','protesis',this)">🔷 Prótesis</button>
+              <button class="tbtn" data-tx="clear" onclick="pickTx('clear','',this)" style="border-color:var(--danger-lt);color:var(--danger)">🧹 Borrar</button>
+            </div>
+          </div>
+
+          <div class="odonto">
+            <div class="jaw-lbl">Arcada Superior</div>
+            <div class="teeth-row" id="upperT"></div>
+            <div style="width:70%;height:2px;background:linear-gradient(90deg,transparent,var(--border),var(--primary),var(--border),transparent);border-radius:1px"></div>
+            <div class="teeth-row low" id="lowerT"></div>
+            <div class="jaw-lbl">Arcada Inferior</div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-i"><div class="legend-d" style="background:var(--danger)"></div>Caries</div>
+            <div class="legend-i"><div class="legend-d" style="background:var(--primary)"></div>Obturación</div>
+            <div class="legend-i"><div class="legend-d" style="background:var(--accent)"></div>Sellante</div>
+            <div class="legend-i"><div class="legend-d" style="background:var(--purple)"></div>Corona</div>
+            <div class="legend-i"><div class="legend-d" style="background:#EDEDED;border:1.5px dashed #bbb"></div>Ausente</div>
+            <div class="legend-i"><div class="legend-d" style="background:var(--danger-lt);border:1.5px solid var(--danger)"></div>A Extraer</div>
+            <div class="legend-i"><div class="legend-d" style="background:#fff;border:2px solid var(--purple);position:relative"><div style="position:absolute;left:50%;top:15%;width:1.5px;height:70%;background:var(--purple);transform:translateX(-50%)"></div></div>Endodoncia</div>
+            <div class="legend-i"><div class="legend-d" style="background:var(--info-lt);border:1.5px solid var(--info)"></div>Prótesis</div>
+          </div>
+
+          <!-- Selected tooth details -->
+          <div id="toothDetail" style="display:none;margin-top:14px">
+            <div class="card" style="border-color:var(--primary)">
+              <div class="card-h" style="background:var(--primary-lt)">
+                <h3>Pieza N° <span id="selTN">--</span></h3>
+                <span style="font-size:11px;color:var(--muted)" id="toothInfo"></span>
+              </div>
+              <div class="card-b" style="padding:12px 16px">
+                <div id="toothConditions" style="font-size:12px;color:var(--muted)">Sin hallazgos registrados</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PRESUPUESTOS ==================== -->
+    <div class="section" id="sec-presupuestos">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="font-size:13px;font-weight:600">Presupuestos</span>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Generá presupuestos detallados para tus pacientes</div>
+        </div>
+        <button class="btn btn-p" onclick="openM('newPresup')">+ Nuevo Presupuesto</button>
+      </div>
+      <div class="presup-card">
+        <div class="presup-header">
+          <div>
+            <div style="font-size:14px;font-weight:700">María García — Plan de Tratamiento</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">Creado: 20/02/2026 · Válido hasta: 20/03/2026</div>
+          </div>
+          <div style="text-align:right">
+            <div class="presup-total">$172.000</div>
+            <span class="badge b-warn">En curso</span>
+          </div>
+        </div>
+        <table style="margin-top:8px">
+          <thead><tr><th>Pieza</th><th>Tratamiento</th><th>Estado</th><th style="text-align:right">Monto</th></tr></thead>
+          <tbody>
+            <tr><td>36</td><td>Obturación resina compuesta</td><td><span class="badge b-ok">Realizado</span></td><td style="text-align:right">$12.000</td></tr>
+            <tr><td>—</td><td>Limpieza + Fluorización</td><td><span class="badge b-ok">Realizado</span></td><td style="text-align:right">$25.000</td></tr>
+            <tr><td>46</td><td>Endodoncia</td><td><span class="badge b-warn">Pendiente</span></td><td style="text-align:right">$85.000</td></tr>
+            <tr><td>—</td><td>Blanqueamiento</td><td><span class="badge b-info">Programado</span></td><td style="text-align:right">$50.000</td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button class="btn btn-o btn-sm">📄 Imprimir PDF</button>
+          <button class="btn btn-o btn-sm" onclick="toast('📱 Presupuesto enviado por WhatsApp')">📱 Enviar WhatsApp</button>
+        </div>
+      </div>
+      <div class="presup-card">
+        <div class="presup-header">
+          <div>
+            <div style="font-size:14px;font-weight:700">Juan Pérez — Endodoncia + Corona</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">Creado: 18/02/2026 · Válido hasta: 18/03/2026</div>
+          </div>
+          <div style="text-align:right">
+            <div class="presup-total">$135.000</div>
+            <span class="badge b-ok">Aceptado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CITAS / AGENDA ==================== -->
+    <div class="section" id="sec-citas">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>📆 Febrero 2026</h3></div>
+          <div class="card-b"><div class="cal" id="calG"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3 id="citaDay">25 de Febrero</h3><button class="btn btn-p btn-sm" onclick="openM('newApt')">+ Nueva Cita</button></div>
+          <div class="card-b" style="padding:10px 14px"><div class="tl" id="citasTL"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COBRANZAS ==================== -->
+    <div class="section" id="sec-pagos">
+      <div class="stats">
+        <div class="stat" style="text-align:center">
+          <div class="icon" style="background:var(--ok-lt);margin:0 auto">💰</div>
+          <div class="l">Cobrado este Mes</div><div class="v" style="color:var(--ok)">$485K</div>
+        </div>
+        <div class="stat" style="text-align:center">
+          <div class="icon" style="background:var(--warn-lt);margin:0 auto">⏳</div>
+          <div class="l">Pendientes</div><div class="v" style="color:var(--warn)">$123K</div>
+        </div>
+        <div class="stat" style="text-align:center">
+          <div class="icon" style="background:var(--danger-lt);margin:0 auto">📊</div>
+          <div class="l">Gastos Mes</div><div class="v" style="color:var(--danger)">$152K</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>💳 Historial de Cobros</h3><button class="btn btn-p btn-sm" onclick="openM('newPay')">+ Registrar Cobro</button></div>
+        <div class="card-b" style="padding:0">
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Fecha</th><th>Paciente</th><th>Concepto</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Método</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>25/02</td><td>María García</td><td>Limpieza + Flúor</td><td>$25.000</td><td>$25.000</td><td>$0</td><td>Transferencia</td><td><span class="badge b-ok">Pagado</span></td></tr>
+                <tr><td>24/02</td><td>Juan Pérez</td><td>Endodoncia P36</td><td>$80.000</td><td>$40.000</td><td>$40.000</td><td>Efectivo</td><td><span class="badge b-warn">Parcial</span></td></tr>
+                <tr><td>23/02</td><td>Roberto Díaz</td><td>Resina P22</td><td>$12.000</td><td>$12.000</td><td>$0</td><td>MercadoPago</td><td><span class="badge b-ok">Pagado</span></td></tr>
+                <tr><td>22/02</td><td>Ana López</td><td>Ortodoncia mensual</td><td>$35.000</td><td>$0</td><td>$35.000</td><td>—</td><td><span class="badge b-danger">Pendiente</span></td></tr>
+                <tr><td>22/02</td><td>Laura Sánchez</td><td>Blanqueamiento</td><td>$50.000</td><td>$50.000</td><td>$0</td><td>Débito</td><td><span class="badge b-ok">Pagado</span></td></tr>
+                <tr><td>20/02</td><td>Carlos Ruiz</td><td>Extracción P48</td><td>$18.000</td><td>$18.000</td><td>$0</td><td>Efectivo</td><td><span class="badge b-ok">Pagado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== WHATSAPP ==================== -->
+    <div class="section" id="sec-whatsapp">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h"><h3>💬 Recordatorios WhatsApp</h3><span class="badge b-info">Twilio API</span></div>
+          <div class="card-b">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Recordatorios automáticos para reducir ausencias. Los pacientes confirman respondiendo "1".</p>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <label style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:8px 12px;border:1px solid var(--border);border-radius:8px"><input type="checkbox" checked> Recordatorio 24h antes de la cita</label>
+              <label style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:8px 12px;border:1px solid var(--border);border-radius:8px"><input type="checkbox" checked> Recordatorio 2h antes de la cita</label>
+              <label style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:8px 12px;border:1px solid var(--border);border-radius:8px"><input type="checkbox"> Mensaje post-consulta (cuidados)</label>
+              <label style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:8px 12px;border:1px solid var(--border);border-radius:8px"><input type="checkbox"> Recordatorio de pago pendiente</label>
+            </div>
+            <button class="btn btn-wa" style="margin-top:16px;width:100%;justify-content:center" onclick="toast('✓ Configuración WhatsApp guardada')">💾 Guardar Configuración</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>📱 Vista Previa</h3></div>
+          <div class="card-b" style="padding:0">
+            <div class="wa-pre" style="border-radius:0 0 12px 12px;min-height:280px">
+              <div style="max-width:300px;margin:0 auto">
+                <div class="wa-msg out">
+                  <div class="sn">DentaFlow — Dra. Rodríguez</div>
+                  Hola <b>María</b> 👋<br>Te recordamos tu cita:<br><br>🦷 <b>Limpieza dental</b><br>📅 Martes 25/02 — <b>09:00 hs</b><br>📍 Consultorio Salta<br><br>✅ Respondé <b>1</b> para confirmar<br>🔄 Respondé <b>2</b> para reprogramar
+                  <div class="tm">20:30 ✓✓</div>
+                </div>
+                <div class="wa-msg">1<div class="tm">20:32</div></div>
+                <div class="wa-msg out">¡Perfecto, María! Tu cita está <b>confirmada</b> ✅<br>Te esperamos mañana 😊<div class="tm">20:32 ✓✓</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-ov" id="m-newApt"><div class="modal"><div class="modal-h"><h3>📅 Nueva Cita</h3><button class="modal-x" onclick="closeM('newApt')">✕</button></div><div class="modal-b">
+  <div class="fg"><label>Paciente</label><select><option>María García</option><option>Juan Pérez</option><option>Ana López</option><option>Carlos Ruiz</option><option>Laura Sánchez</option></select></div>
+  <div class="fg-row"><div class="fg"><label>Fecha</label><input type="date" value="2026-02-26"></div><div class="fg"><label>Hora</label><input type="time" value="09:00"></div></div>
+  <div class="fg"><label>Tratamiento</label><select><option>Limpieza dental</option><option>Obturación</option><option>Endodoncia</option><option>Extracción</option><option>Control</option><option>Blanqueamiento</option><option>Ortodoncia — Control</option><option>Primera consulta</option></select></div>
+  <div class="fg"><label>Duración estimada</label><select><option>30 minutos</option><option>45 minutos</option><option>1 hora</option><option>1.5 horas</option><option>2 horas</option></select></div>
+  <div class="fg"><label>Notas</label><textarea rows="2" placeholder="Observaciones..."></textarea></div>
+  <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:14px;cursor:pointer"><input type="checkbox" checked> 📱 Enviar recordatorio WhatsApp</label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-o" onclick="closeM('newApt')">Cancelar</button><button class="btn btn-p" onclick="closeM('newApt');toast('✓ Cita agendada correctamente')">Agendar Cita</button></div>
+</div></div></div>
+
+<div class="modal-ov" id="m-newPat"><div class="modal"><div class="modal-h"><h3>👤 Nuevo Paciente</h3><button class="modal-x" onclick="closeM('newPat')">✕</button></div><div class="modal-b">
+  <div class="fg-row"><div class="fg"><label>Nombre</label><input placeholder="Nombre"></div><div class="fg"><label>Apellido</label><input placeholder="Apellido"></div></div>
+  <div class="fg-row"><div class="fg"><label>DNI</label><input placeholder="XX.XXX.XXX"></div><div class="fg"><label>Teléfono WhatsApp</label><input placeholder="+54 9 387 ..."></div></div>
+  <div class="fg"><label>Email</label><input type="email" placeholder="correo@ejemplo.com"></div>
+  <div class="fg-row"><div class="fg"><label>Obra Social / Prepaga</label><input placeholder="Nombre de la obra social"></div><div class="fg"><label>N° Afiliado</label><input placeholder="Número"></div></div>
+  <div class="fg"><label>Dirección</label><input placeholder="Calle, Ciudad"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-o" onclick="closeM('newPat')">Cancelar</button><button class="btn btn-p" onclick="closeM('newPat');toast('✓ Paciente registrado')">Registrar</button></div>
+</div></div></div>
+
+<div class="modal-ov" id="m-newPay"><div class="modal"><div class="modal-h"><h3>💳 Registrar Cobro</h3><button class="modal-x" onclick="closeM('newPay')">✕</button></div><div class="modal-b">
+  <div class="fg"><label>Paciente</label><select><option>María García</option><option>Juan Pérez</option><option>Ana López</option><option>Carlos Ruiz</option></select></div>
+  <div class="fg-row"><div class="fg"><label>Monto ($)</label><input type="number" placeholder="0"></div><div class="fg"><label>Método de pago</label><select><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>MercadoPago</option></select></div></div>
+  <div class="fg"><label>Concepto / Tratamiento</label><input placeholder="Ej: Endodoncia P36 — 2da cuota"></div>
+  <div class="fg"><label>Notas</label><textarea rows="2" placeholder="Observaciones..."></textarea></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-o" onclick="closeM('newPay')">Cancelar</button><button class="btn btn-p" onclick="closeM('newPay');toast('✓ Cobro registrado')">Registrar Cobro</button></div>
+</div></div></div>
+
+<div class="modal-ov" id="m-newEvol"><div class="modal"><div class="modal-h"><h3>📝 Nueva Evolución</h3><button class="modal-x" onclick="closeM('newEvol')">✕</button></div><div class="modal-b">
+  <div class="fg-row"><div class="fg"><label>Fecha</label><input type="date" value="2026-02-25"></div><div class="fg"><label>Profesional</label><input value="Dra. Rodríguez"></div></div>
+  <div class="fg"><label>Pieza/s tratada/s</label><input placeholder="Ej: 36, 46"></div>
+  <div class="fg"><label>Descripción del procedimiento</label><textarea rows="4" placeholder="Detalle del tratamiento realizado..."></textarea></div>
+  <div class="fg"><label>Indicaciones al paciente</label><textarea rows="2" placeholder="Cuidados post-tratamiento..."></textarea></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-o" onclick="closeM('newEvol')">Cancelar</button><button class="btn btn-p" onclick="closeM('newEvol');toast('✓ Evolución registrada')">Guardar Evolución</button></div>
+</div></div></div>
+
+<div class="modal-ov" id="m-newPresup"><div class="modal"><div class="modal-h"><h3>📄 Nuevo Presupuesto</h3><button class="modal-x" onclick="closeM('newPresup')">✕</button></div><div class="modal-b">
+  <div class="fg"><label>Paciente</label><select><option>María García</option><option>Juan Pérez</option><option>Ana López</option><option>Carlos Ruiz</option></select></div>
+  <div class="fg"><label>Título / Descripción</label><input placeholder="Ej: Plan integral de tratamiento"></div>
+  <div class="fg"><label>Validez (días)</label><select><option>30 días</option><option>60 días</option><option>90 días</option></select></div>
+  <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Agregá los ítems del presupuesto:</p>
+  <div id="presupItems">
+    <div class="fg-row" style="margin-bottom:8px"><div class="fg" style="margin:0"><input placeholder="Tratamiento"></div><div class="fg" style="margin:0"><input type="number" placeholder="Monto $"></div></div>
+  </div>
+  <button class="btn btn-o btn-sm" style="margin-bottom:14px" onclick="addPresupItem()">+ Agregar ítem</button>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-o" onclick="closeM('newPresup')">Cancelar</button><button class="btn btn-p" onclick="closeM('newPresup');toast('✓ Presupuesto creado')">Crear Presupuesto</button></div>
+</div></div></div>
+
+<div class="toast" id="toastEl"><div style="font-size:16px">✓</div><span id="toastMsg"></span></div>
+
+<script>
+// ==================== DATA ====================
+const apts=[
+  {t:'09:00',p:'María García',tx:'Limpieza dental',st:'Confirmada',b:'b-ok'},
+  {t:'10:30',p:'Juan Pérez',tx:'Endodoncia P36',st:'Pendiente',b:'b-warn'},
+  {t:'12:00',p:'Ana López',tx:'Control ortodoncia',st:'En sala',b:'b-info'},
+  {t:'14:00',p:'Carlos Ruiz',tx:'Extracción P48',st:'Confirmada',b:'b-ok'},
+  {t:'15:30',p:'Laura Sánchez',tx:'Blanqueamiento',st:'Pendiente',b:'b-warn'},
+  {t:'16:30',p:'Roberto Díaz',tx:'Revisión general',st:'Confirmada',b:'b-ok'},
+  {t:'17:30',p:'Patricia Morales',tx:'Resina P14',st:'Confirmada',b:'b-ok'},
+  {t:'18:30',p:'Diego Torres',tx:'Primera consulta',st:'Nuevo',b:'b-purple'},
+];
+const pats=[
+  {n:'María García',a:32,l:'20/02/2026',s:'Al día',c:'#C43D3D',i:'MG'},
+  {n:'Juan Pérez',a:45,l:'18/02/2026',s:'Tratamiento',c:'#2B6CB0',i:'JP'},
+  {n:'Ana López',a:28,l:'15/02/2026',s:'Ortodoncia',c:'#6D28D9',i:'AL'},
+  {n:'Carlos Ruiz',a:51,l:'10/02/2026',s:'Pendiente',c:'#C08820',i:'CR'},
+  {n:'Laura Sánchez',a:37,l:'22/02/2026',s:'Al día',c:'#28875A',i:'LS'},
+  {n:'Roberto Díaz',a:62,l:'12/02/2026',s:'Al día',c:'#334155',i:'RD'},
+  {n:'Patricia Morales',a:29,l:'25/02/2026',s:'Al día',c:'#1A7A68',i:'PM'},
+  {n:'Diego Torres',a:35,l:'—',s:'Nuevo',c:'#6D28D9',i:'DT'},
+];
+
+const toothNames = {
+  11:'Inc.Central Sup Der',12:'Inc.Lateral Sup Der',13:'Canino Sup Der',14:'1er Premolar Sup Der',15:'2do Premolar Sup Der',16:'1er Molar Sup Der',17:'2do Molar Sup Der',18:'3er Molar Sup Der',
+  21:'Inc.Central Sup Izq',22:'Inc.Lateral Sup Izq',23:'Canino Sup Izq',24:'1er Premolar Sup Izq',25:'2do Premolar Sup Izq',26:'1er Molar Sup Izq',27:'2do Molar Sup Izq',28:'3er Molar Sup Izq',
+  31:'Inc.Central Inf Izq',32:'Inc.Lateral Inf Izq',33:'Canino Inf Izq',34:'1er Premolar Inf Izq',35:'2do Premolar Inf Izq',36:'1er Molar Inf Izq',37:'2do Molar Inf Izq',38:'3er Molar Inf Izq',
+  41:'Inc.Central Inf Der',42:'Inc.Lateral Inf Der',43:'Canino Inf Der',44:'1er Premolar Inf Der',45:'2do Premolar Inf Der',46:'1er Molar Inf Der',47:'2do Molar Inf Der',48:'3er Molar Inf Der'
+};
+
+// ==================== NAV ====================
+function goTo(section) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+section).classList.add('active');
+  document.querySelectorAll('.nav a').forEach(n=>n.classList.remove('on'));
+  const navLink = document.querySelector('.nav a[data-s="'+section+'"]');
+  if(navLink) navLink.classList.add('on');
+  const titles = {dashboard:'Dashboard',pacientes:'Pacientes',historia:'Historia Clínica',odontograma:'Odontograma',presupuestos:'Presupuestos',citas:'Agenda',pagos:'Cobranzas',whatsapp:'WhatsApp'};
+  document.getElementById('pgTitle').textContent=titles[section]||section;
+  document.getElementById('sidebar').classList.remove('open');
+}
+document.querySelectorAll('.nav a[data-s]').forEach(a=>{
+  a.onclick=()=>goTo(a.dataset.s);
+});
+
+// ==================== MODALS ====================
+function openM(id){document.getElementById('m-'+id).classList.add('vis')}
+function closeM(id){document.getElementById('m-'+id).classList.remove('vis')}
+document.querySelectorAll('.modal-ov').forEach(o=>o.onclick=e=>{if(e.target===o)o.classList.remove('vis')});
+
+// ==================== TOAST ====================
+function toast(m){const t=document.getElementById('toastEl');document.getElementById('toastMsg').textContent=m;t.classList.add('vis');setTimeout(()=>t.classList.remove('vis'),3000)}
+
+// ==================== TIMELINE ====================
+function renderTL(id,data){
+  document.getElementById(id).innerHTML=data.map(a=>`<div class="tl-i"><div class="tl-t">${a.t}</div><div class="tl-b"><h4>${a.p}</h4><p>${a.tx}</p></div><div class="tl-r"><span class="badge ${a.b}">${a.st}</span></div></div>`).join('');
+}
+renderTL('dashTL',apts);renderTL('citasTL',apts);
+
+// ==================== PATIENTS ====================
+function renderPatients(filter=''){
+  const filtered = filter ? pats.filter(p=>p.n.toLowerCase().includes(filter.toLowerCase())) : pats;
+  document.getElementById('patList').innerHTML=filtered.map(p=>{
+    const sb={'Al día':'b-ok','Tratamiento':'b-warn','Ortodoncia':'b-purple','Pendiente':'b-danger','Nuevo':'b-info'}[p.s]||'b-info';
+    return `<div style="display:flex;align-items:center;gap:14px;padding:13px 16px;border:1.5px solid var(--border);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--primary)';this.style.boxShadow='0 2px 8px rgba(0,0,0,.04)'" onmouseout="this.style.borderColor='var(--border)';this.style.boxShadow='none'" onclick="selectPatient('${p.n}')">
+      <div style="width:40px;height:40px;border-radius:50%;background:${p.c};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0">${p.i}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${p.n}</div><div style="font-size:11px;color:var(--muted)">${p.a} años · Última visita: ${p.l}</div></div>
+      <span class="badge ${sb}">${p.s}</span>
+    </div>`;
+  }).join('');
+}
+renderPatients();
+
+function selectPatient(name){
+  document.getElementById('hcPatient').textContent=name;
+  document.getElementById('odontoP').textContent=name;
+  goTo('historia');
+}
+
+function filterGlobal(v){
+  // simple demo filter
+}
+
+// ==================== HC TABS ====================
+function hcTab(id,btn){
+  document.querySelectorAll('.hc-content').forEach(c=>c.classList.remove('on'));
+  document.getElementById('hc-'+id).classList.add('on');
+  document.querySelectorAll('.hc-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ==================== CALENDAR ====================
+(function(){
+  const g=document.getElementById('calG');
+  ['L','M','X','J','V','S','D'].forEach(d=>{const e=document.createElement('div');e.className='cal-dn';e.textContent=d;g.appendChild(e)});
+  for(let i=0;i<6;i++){const e=document.createElement('div');e.className='cal-d empty';g.appendChild(e)}
+  const aptD=[2,3,5,7,9,10,12,14,16,17,18,19,20,22,23,24,25,26,27];
+  for(let d=1;d<=28;d++){const e=document.createElement('div');e.className='cal-d';if(d===25)e.classList.add('today');if(aptD.includes(d))e.classList.add('has');e.textContent=d;g.appendChild(e)}
+})();
+
+// ==================== ODONTOGRAM ====================
+const upT=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+const loT=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+let selectedTooth=null;
+let currentTool={type:null,cls:''};
+
+// Store tooth state
+const toothState = {};
+
+function mkTooth(n,container){
+  const d=document.createElement('div');
+  d.className='tooth';
+  d.id='tooth-'+n;
+  d.innerHTML=`
+    <div class="n">${n}</div>
+    <div class="tshape" id="ts${n}">
+      <div class="tgrid">
+        <div class="corner-tl"></div>
+        <div class="sf sf-t" data-s="t" data-n="${n}"></div>
+        <div class="corner-tr"></div>
+        <div class="sf sf-l" data-s="l" data-n="${n}"></div>
+        <div class="sf sf-c" data-s="c" data-n="${n}"></div>
+        <div class="sf sf-r" data-s="r" data-n="${n}"></div>
+        <div class="corner-bl"></div>
+        <div class="sf sf-b" data-s="b" data-n="${n}"></div>
+        <div class="corner-br"></div>
+      </div>
+    </div>`;
+
+  // Click on tooth selects it
+  d.addEventListener('click', function(e){
+    // If clicking a surface, handle that
+    if(e.target.classList.contains('sf')){
+      handleSurfaceClick(e.target, n);
+      e.stopPropagation();
+      return;
+    }
+    // Otherwise handle tooth-level click
+    handleToothClick(n);
+  });
+
+  container.appendChild(d);
+  toothState[n] = {surfaces:{t:'',l:'',c:'',r:'',b:''},whole:''};
+}
+
+function handleToothClick(n){
+  // Select the tooth
+  document.querySelectorAll('.tooth').forEach(t=>t.classList.remove('selected'));
+  document.getElementById('tooth-'+n).classList.add('selected');
+  selectedTooth = n;
+
+  // If there's a tooth-level tool active, apply it
+  if(currentTool.type === 'tooth'){
+    applyToothState(n, currentTool.cls);
+  } else if(currentTool.type === 'clear'){
+    clearTooth(n);
+  }
+
+  updateToothDetail(n);
+}
+
+function handleSurfaceClick(el, n){
+  // Select the tooth
+  document.querySelectorAll('.tooth').forEach(t=>t.classList.remove('selected'));
+  document.getElementById('tooth-'+n).classList.add('selected');
+  selectedTooth = n;
+
+  if(currentTool.type === 'surface'){
+    const surface = el.dataset.s;
+    const state = toothState[n];
+
+    // Toggle: if same condition, remove it
+    if(state.surfaces[surface] === currentTool.cls){
+      state.surfaces[surface] = '';
+      el.className = 'sf sf-'+surface;
+    } else {
+      state.surfaces[surface] = currentTool.cls;
+      el.className = 'sf sf-'+surface+' '+currentTool.cls;
+    }
+  } else if(currentTool.type === 'tooth'){
+    applyToothState(n, currentTool.cls);
+  } else if(currentTool.type === 'clear'){
+    clearTooth(n);
+  }
+
+  updateToothDetail(n);
+}
+
+function applyToothState(n, cls){
+  const el = document.getElementById('ts'+n);
+  const state = toothState[n];
+
+  // Toggle: if same state, remove it
+  if(state.whole === cls){
+    state.whole = '';
+    el.className = 'tshape';
+  } else {
+    state.whole = cls;
+    el.className = 'tshape '+cls;
+  }
+}
+
+function clearTooth(n){
+  const el = document.getElementById('ts'+n);
+  const state = toothState[n];
+  state.whole = '';
+  state.surfaces = {t:'',l:'',c:'',r:'',b:''};
+  el.className = 'tshape';
+  el.querySelectorAll('.sf').forEach(s=>{
+    s.className = 'sf sf-'+s.dataset.s;
+  });
+}
+
+function pickTx(type, cls, btn){
+  // Toggle off if same button
+  if(currentTool.type === type && currentTool.cls === cls){
+    currentTool = {type:null,cls:''};
+    document.querySelectorAll('#mainTreatBtns .tbtn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('activeTool').textContent = 'Ninguna — Seleccioná una herramienta';
+    document.body.style.cursor = 'default';
+    return;
+  }
+
+  currentTool = {type, cls};
+  document.querySelectorAll('#mainTreatBtns .tbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const labels = {
+    caries:'🔴 Caries — Clic en superficie del diente',
+    obturacion:'🟢 Obturación — Clic en superficie del diente',
+    sellante:'🟡 Sellante — Clic en superficie del diente',
+    corona:'🟣 Corona — Clic en superficie del diente',
+    ausente:'⬜ Ausente — Clic en el diente',
+    extraer:'❌ A Extraer — Clic en el diente',
+    endodoncia:'🔵 Endodoncia — Clic en el diente',
+    protesis:'🔷 Prótesis — Clic en el diente',
+    '':'🧹 Borrar — Clic para limpiar un diente'
+  };
+  document.getElementById('activeTool').textContent = labels[cls] || 'Herramienta activa';
+}
+
+function updateToothDetail(n){
+  const detail = document.getElementById('toothDetail');
+  detail.style.display = 'block';
+  document.getElementById('selTN').textContent = n;
+  document.getElementById('toothInfo').textContent = toothNames[n] || '';
+
+  const state = toothState[n];
+  let conditions = [];
+
+  if(state.whole){
+    const wholeLabels = {ausente:'Ausente',extraer:'Marcado para extracción',endodoncia:'Endodoncia',protesis:'Prótesis'};
+    conditions.push('<span class="badge b-info" style="margin-right:4px">'+(wholeLabels[state.whole]||state.whole)+'</span>');
+  }
+
+  const surfLabels = {caries:'Caries',obturacion:'Obturación',sellante:'Sellante',corona:'Corona'};
+  const surfNames = {t:'Oclusal/Incisal',b:'Cervical',l:'Mesial',r:'Distal',c:'Centro'};
+  for(const [s,v] of Object.entries(state.surfaces)){
+    if(v) conditions.push('<span class="badge b-warn" style="margin-right:4px">'+(surfLabels[v]||v)+' ('+surfNames[s]+')</span>');
+  }
+
+  document.getElementById('toothConditions').innerHTML = conditions.length ? conditions.join(' ') : '<span style="color:var(--muted)">Sin hallazgos registrados</span>';
+}
+
+function resetOdonto(){
+  Object.keys(toothState).forEach(n=>clearTooth(n));
+  document.getElementById('toothDetail').style.display='none';
+  currentTool={type:null,cls:''};
+  document.querySelectorAll('#mainTreatBtns .tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('activeTool').textContent='Ninguna — Seleccioná una herramienta';
+  document.querySelectorAll('.tooth').forEach(t=>t.classList.remove('selected'));
+  selectedTooth=null;
+  toast('🔄 Odontograma limpiado');
+
+  // Re-apply demo data
+  setTimeout(loadDemoOdonto, 200);
+}
+
+// Build teeth
+upT.forEach(n=>mkTooth(n,document.getElementById('upperT')));
+loT.forEach(n=>mkTooth(n,document.getElementById('lowerT')));
+
+// Load demo data
+function loadDemoOdonto(){
+  // Caries in 36 - oclusal
+  const sf36c = document.querySelector('.sf[data-n="36"][data-s="c"]');
+  if(sf36c){sf36c.classList.add('caries');toothState[36].surfaces.c='caries';}
+
+  // Obturacion in 46 - oclusal + mesial
+  const sf46c = document.querySelector('.sf[data-n="46"][data-s="c"]');
+  const sf46l = document.querySelector('.sf[data-n="46"][data-s="l"]');
+  if(sf46c){sf46c.classList.add('obturacion');toothState[46].surfaces.c='obturacion';}
+  if(sf46l){sf46l.classList.add('obturacion');toothState[46].surfaces.l='obturacion';}
+
+  // 18 ausente
+  const ts18 = document.getElementById('ts18');
+  if(ts18){ts18.classList.add('ausente');toothState[18].whole='ausente';}
+
+  // 48 a extraer
+  const ts48 = document.getElementById('ts48');
+  if(ts48){ts48.classList.add('extraer');toothState[48].whole='extraer';}
+
+  // Caries in 24 distal
+  const sf24r = document.querySelector('.sf[data-n="24"][data-s="r"]');
+  if(sf24r){sf24r.classList.add('caries');toothState[24].surfaces.r='caries';}
+
+  // Sellante in 37
+  const sf37c = document.querySelector('.sf[data-n="37"][data-s="c"]');
+  if(sf37c){sf37c.classList.add('sellante');toothState[37].surfaces.c='sellante';}
+}
+setTimeout(loadDemoOdonto, 200);
+
+// ==================== PRESUPUESTOS ====================
+function addPresupItem(){
+  const container = document.getElementById('presupItems');
+  const row = document.createElement('div');
+  row.className = 'fg-row';
+  row.style.marginBottom = '8px';
+  row.innerHTML = '<div class="fg" style="margin:0"><input placeholder="Tratamiento"></div><div class="fg" style="margin:0"><input type="number" placeholder="Monto $"></div>';
+  container.appendChild(row);
+}
+</script>
+</body>
+</html>
